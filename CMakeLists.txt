@@ -1,5 +1,9 @@
 cmake_minimum_required(VERSION 3.13)
 
+# CMake 4 dropped compatibility with cmake_minimum_required(VERSION < 3.5), which some of the
+# bundled dependencies (nlohmann/json 3.9.1, nitro, ...) still declare.  No effect on older CMake.
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
+
 project(metricq VERSION 1.0.0)
 
 set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake;${CMAKE_MODULE_PATH}")
