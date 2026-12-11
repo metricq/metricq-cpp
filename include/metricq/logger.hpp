@@ -40,13 +40,13 @@ class Logger
 public:
     virtual ~Logger() = 0;
 
-    virtual void trace(const std::string&){};
-    virtual void debug(const std::string&){};
-    virtual void notice(const std::string&){};
-    virtual void info(const std::string&){};
-    virtual void warn(const std::string&){};
-    virtual void error(const std::string&){};
-    virtual void fatal(const std::string&){};
+    virtual void trace(const std::string&) {};
+    virtual void debug(const std::string&) {};
+    virtual void notice(const std::string&) {};
+    virtual void info(const std::string&) {};
+    virtual void warn(const std::string&) {};
+    virtual void error(const std::string&) {};
+    virtual void fatal(const std::string&) {};
 };
 
 class LoggerSingleton

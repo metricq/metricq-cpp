@@ -45,14 +45,16 @@ DummyHistory::DummyHistory(const std::string& manager_host, const std::string& t
     Log::debug() << "DummyHistory::DummyHistory() called";
 
     // Register signal handlers so that the daemon may be shut down.
-    signals_.async_wait([this](auto, auto signal) {
-        if (!signal)
+    signals_.async_wait(
+        [this](auto, auto signal)
         {
-            return;
-        }
-        Log::info() << "Caught signal " << signal << ". Shutdown.";
-        this->stop();
-    });
+            if (!signal)
+            {
+                return;
+            }
+            Log::info() << "Caught signal " << signal << ". Shutdown.";
+            this->stop();
+        });
 
     connect(manager_host);
 }

@@ -37,7 +37,6 @@
 
 #include <cmath>
 
-
 using Log = metricq::logger::nitro::Log;
 
 DummySink::DummySink(const std::string& manager_host, const std::string& token,
