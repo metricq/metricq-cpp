@@ -1,24 +1,30 @@
 name: C++ Interface
 
-on: [push]
-
+on:
+  push:
+  workflow_dispatch:
 
 jobs:
   build-ubuntu:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-20.04]
-        compiler: [g++-9, g++-10, clang++-10, clang++-11, clang++-12 ]
+        include:
+          - { os: ubuntu-22.04, compiler: g++-10, package: g++-10 }
+          - { os: ubuntu-22.04, compiler: clang++-14, package: clang-14 }
+          - { os: ubuntu-24.04, compiler: g++-13, package: g++-13 }
+          - { os: ubuntu-24.04, compiler: clang++-18, package: clang-18 }
 
     runs-on: ${{ matrix.os }}
 
     steps:
-    - uses: actions/checkout@v2
-    - name: Install Protobuf
+    - uses: actions/checkout@v4
+      with:
+        submodules: recursive
+    - name: Install dependencies
       run: |
-        sudo apt update
-        sudo apt install libprotoc-dev protobuf-compiler
+        sudo apt-get update
+        sudo apt-get install -y libprotoc-dev protobuf-compiler libssl-dev ${{ matrix.package }}
     - name: Run CMake configure
       env:
         CXX: ${{ matrix.compiler }}
@@ -26,29 +32,23 @@ jobs:
     - uses: ammaraskar/gcc-problem-matcher@master
       if: ${{ startsWith( matrix.compiler, 'g++') }}
     - name: Build
-      run: make
+      run: make -j"$(nproc)"
     - name: Run CTest
-      run: ctest .
+      run: ctest . --output-on-failure
 
   build-macos:
-
     runs-on: macos-latest
 
-    strategy:
-      matrix:
-        xcode: [default]
-
     steps:
-    - uses: actions/checkout@v2
-    - name: Install Protobuf
-      run: |
-        brew install protobuf openssl@1.1
-    - name: Select XCode
-      run: sudo xcode-select -s /Applications/Xcode_${{ matrix.xcode }}.app/Contents/Developer
-      if: matrix.xcode != 'default'
+    - uses: actions/checkout@v4
+      with:
+        submodules: recursive
+    - name: Install dependencies
+      # openssl@1.1 is gone from Homebrew
+      run: brew install protobuf openssl@3
     - name: Run CMake configure
-      run: cmake . -DOPENSSL_ROOT_DIR=/usr/local/opt/openssl@1.1/
+      run: cmake . -DOPENSSL_ROOT_DIR="$(brew --prefix openssl@3)"
     - name: Build
-      run: make
+      run: make -j"$(sysctl -n hw.ncpu)"
     - name: Run CTest
-      run: ctest .
+      run: ctest . --output-on-failure
