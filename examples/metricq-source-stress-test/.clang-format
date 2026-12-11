@@ -47,10 +47,8 @@ UseTab:          Never
 
 SpacesInParentheses: false
 SpacesInAngles:  false
-SpaceInEmptyParentheses: false
 SpacesInCStyleCastParentheses: false
 SpaceAfterControlStatementKeyword: true
-SpaceBeforeAssignmentOperators: true
 ContinuationIndentWidth: 4
 ...
 
