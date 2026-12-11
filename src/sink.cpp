@@ -161,7 +161,13 @@ void Sink::on_data(const AMQP::Message& message, uint64_t delivery_tag, bool red
     const auto& metric_name = message.routingkey();
     auto message_body = std::string(message.body(), message.bodySize());
     data_chunk_.Clear();
-    data_chunk_.ParseFromString(message_body);
+    if (!data_chunk_.ParseFromString(message_body))
+    {
+        log::error("failed to parse data chunk for metric {}, dropping message", metric_name);
+        // Ack, otherwise the broker would redeliver the same malformed message forever.
+        data_channel_->ack(delivery_tag);
+        return;
+    }
     try
     {
         on_data(metric_name, data_chunk_);
