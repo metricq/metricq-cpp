@@ -47,22 +47,24 @@ DummySource::DummySource(const std::string& manager_host, const std::string& tok
     Log::debug() << "DummySource::DummySource() called";
 
     // Register signal handlers so that the daemon may be shut down.
-    signals_.async_wait([this](auto, auto signal) {
-        if (!signal)
+    signals_.async_wait(
+        [this](auto, auto signal)
         {
-            return;
-        }
-        Log::info() << "Caught signal " << signal << ". Shutdown.";
-        if (timer_.running())
-        {
-            stop_requested_ = true;
-        }
-        else
-        {
-            Log::info() << "closing source";
-            stop();
-        }
-    });
+            if (!signal)
+            {
+                return;
+            }
+            Log::info() << "Caught signal " << signal << ". Shutdown.";
+            if (timer_.running())
+            {
+                stop_requested_ = true;
+            }
+            else
+            {
+                Log::info() << "closing source";
+                stop();
+            }
+        });
 
     connect(manager_host);
 }

@@ -1,4 +1,4 @@
-FROM debian:bullseye AS builder
+FROM debian:trixie AS builder
 LABEL maintainer="mario.bielert@tu-dresden.de"
 
 RUN useradd -m metricq
@@ -22,11 +22,11 @@ RUN cmake -DCMAKE_BUILD_TYPE=Release .. && make -j 2
 RUN make package
 
 
-FROM debian:bullseye
+FROM debian:trixie
 
 RUN apt-get update && apt-get install -y \
-      libssl1.1 \
-      libprotobuf23 \
+      libssl3t64 \
+      libprotobuf32t64 \
       tzdata \
       && rm -rf /var/lib/apt/lists/*
 
