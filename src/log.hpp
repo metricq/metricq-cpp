@@ -34,7 +34,22 @@
 #include <fmt/format.h>
 #include <fmt/ostream.h>
 
+#include <amqpcpp.h>
+
+#include <asio/ip/tcp.hpp>
+
 #include <memory>
+
+// Since fmt 9, types are no longer formatted via operator<< implicitly.
+template <>
+struct fmt::formatter<AMQP::Address> : fmt::ostream_formatter
+{
+};
+
+template <>
+struct fmt::formatter<asio::ip::tcp::endpoint> : fmt::ostream_formatter
+{
+};
 
 namespace metricq
 {

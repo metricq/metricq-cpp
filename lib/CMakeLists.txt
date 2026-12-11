@@ -2,12 +2,15 @@ include(FetchContent)
 
 FetchContent_Declare(json
   GIT_REPOSITORY https://github.com/nlohmann/json.git
-  GIT_TAG v3.9.1)
+  GIT_TAG v3.12.0)
 
 FetchContent_GetProperties(json)
 if(NOT json_POPULATED)
   FetchContent_Populate(json)
   set(JSON_BuildTests OFF CACHE INTERNAL "")
+  # Since 3.10 this defaults to OFF for non-top-level projects, but metricq-core
+  # needs nlohmann_json in an export set.
+  set(JSON_Install ON CACHE INTERNAL "")
   set(JSON_SystemInclude ON CACHE INTERNAL "")
   set(JSON_MultipleHeaders ON CACHE INTERNAL "")
   add_subdirectory(${json_SOURCE_DIR} ${json_BINARY_DIR} EXCLUDE_FROM_ALL)

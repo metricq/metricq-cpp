@@ -61,7 +61,11 @@ static void BM_parse(benchmark::State& state)
     data_chunk.SerializeToString(&string);
     for (auto _ : state)
     {
-        data_chunk.ParseFromString(string);
+        if (!data_chunk.ParseFromString(string))
+        {
+            state.SkipWithError("failed to parse data chunk");
+            break;
+        }
         benchmark::DoNotOptimize(data_chunk);
     }
     state.SetBytesProcessed(int64_t(state.iterations()) * int64_t(data_chunk.time_delta_size()));

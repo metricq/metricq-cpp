@@ -55,7 +55,11 @@ void Db::on_history(const AMQP::Message& incoming_message)
     auto message_string = std::string(incoming_message.body(), incoming_message.bodySize());
 
     history_request_.Clear();
-    history_request_.ParseFromString(message_string);
+    if (!history_request_.ParseFromString(message_string))
+    {
+        log::error("failed to parse history request for metric {}, dropping message", metric_name);
+        return;
+    }
 
     auto begin = Clock::now();
 

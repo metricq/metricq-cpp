@@ -106,7 +106,12 @@ void HistoryClient::on_history_response(const AMQP::Message& incoming_message)
     auto message_string = std::string(incoming_message.body(), incoming_message.bodySize());
 
     history_response_.Clear();
-    history_response_.ParseFromString(message_string);
+    if (!history_response_.ParseFromString(message_string))
+    {
+        log::error("failed to parse history response with correlation id {}, dropping message",
+                   incoming_message.correlationID());
+        return;
+    }
 
     on_history_response(incoming_message.correlationID(), history_response_);
 }
